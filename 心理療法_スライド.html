@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心理療法 - プレゼンテーション</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #818cf8;
+            --secondary: #ec4899;
+            --accent: #06b6d4;
+            --dark: #0f172a;
+            --dark-light: #1e293b;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans JP', sans-serif;
+            background: var(--dark);
+            color: var(--text);
+            overflow: hidden;
+            height: 100vh;
+        }
+
+        .slide-container {
+            width: 100%;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            padding: 60px 80px;
+            opacity: 0;
+            transform: translateX(100px);
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .slide.active {
+            display: flex;
+            flex-direction: column;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .slide.exit {
+            opacity: 0;
+            transform: translateX(-100px);
+        }
+
+        /* Title Slide */
+        .slide-title {
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background: linear-gradient(135deg, var(--dark) 0%, var(--dark-light) 100%);
+        }
+
+        .slide-title::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(236, 72, 153, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 50% 50%, rgba(6, 182, 212, 0.1) 0%, transparent 70%);
+        }
+
+        .slide-title h1 {
+            font-size: 5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            z-index: 1;
+            margin-bottom: 20px;
+        }
+
+        .slide-title .subtitle {
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Content Slides */
+        .slide-content {
+            background: linear-gradient(180deg, var(--dark) 0%, var(--dark-light) 100%);
+        }
+
+        .slide-header {
+            margin-bottom: 40px;
+        }
+
+        .slide-header h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, var(--primary-light), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            display: inline-block;
+        }
+
+        .slide-header .tag {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 16px;
+            vertical-align: middle;
+        }
+
+        .slide-body {
+            flex: 1;
+            display: flex;
+            gap: 40px;
+        }
+
+        /* Cards */
+        .card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 30px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            background: rgba(255, 255, 255, 0.06);
+            border-color: rgba(99, 102, 241, 0.3);
+            transform: translateY(-4px);
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: var(--primary-light);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card h3::before {
+            content: '';
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--primary), var(--secondary));
+            border-radius: 2px;
+        }
+
+        .card ul {
+            list-style: none;
+        }
+
+        .card li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+            color: var(--text-muted);
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        .card li::before {
+            content: '▸';
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+
+        .card li strong {
+            color: var(--text);
+        }
+
+        /* Grid layouts */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            flex: 1;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            flex: 1;
+        }
+
+        /* Summary cards */
+        .summary-card {
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(236, 72, 153, 0.05) 100%);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            border-radius: 16px;
+            padding: 24px;
+        }
+
+        .summary-card .icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .summary-card h4 {
+            font-size: 1.1rem;
+            color: var(--primary-light);
+            margin-bottom: 8px;
+        }
+
+        .summary-card .role {
+            font-size: 0.85rem;
+            color: var(--secondary);
+            margin-bottom: 12px;
+        }
+
+        .summary-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            line-height: 1.6;
+        }
+
+        /* Behavior therapy cards */
+        .behavior-card {
+            background: linear-gradient(135deg, rgba(6, 182, 212, 0.1) 0%, rgba(99, 102, 241, 0.05) 100%);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+        }
+
+        /* Navigation */
+        .nav {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 12px;
+            z-index: 100;
+        }
+
+        .nav button {
+            width: 50px;
+            height: 50px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .nav button:hover {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .nav button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* Progress bar */
+        .progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            transition: width 0.3s ease;
+            z-index: 100;
+        }
+
+        /* Slide counter */
+        .counter {
+            position: fixed;
+            bottom: 40px;
+            right: 40px;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            z-index: 100;
+        }
+
+        /* Decorations */
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        .decoration-1 {
+            width: 400px;
+            height: 400px;
+            background: var(--primary);
+            top: -200px;
+            right: -100px;
+            opacity: 0.1;
+        }
+
+        .decoration-2 {
+            width: 300px;
+            height: 300px;
+            background: var(--secondary);
+            bottom: -150px;
+            left: -100px;
+            opacity: 0.1;
+        }
+
+        /* Comparison table */
+        .comparison-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            padding: 16px 20px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        .comparison-table th {
+            background: rgba(99, 102, 241, 0.2);
+            color: var(--primary-light);
+            font-weight: 600;
+        }
+
+        .comparison-table tr:hover td {
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        /* Highlight */
+        .highlight {
+            background: linear-gradient(90deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 600;
+        }
+
+        /* Bullet list */
+        .bullet-list {
+            list-style: none;
+        }
+
+        .bullet-list li {
+            padding: 12px 0;
+            padding-left: 32px;
+            position: relative;
+            font-size: 1.1rem;
+            color: var(--text);
+        }
+
+        .bullet-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 12px;
+            height: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            border-radius: 4px;
+        }
+
+        /* Keyboard hint */
+        .keyboard-hint {
+            position: fixed;
+            bottom: 40px;
+            left: 40px;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            opacity: 0.5;
+        }
+
+        .keyboard-hint kbd {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 0 2px;
+        }
+
+        @media (max-width: 1024px) {
+            .slide {
+                padding: 40px;
+            }
+            .slide-title h1 {
+                font-size: 3rem;
+            }
+            .grid-2, .grid-3 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="progress" id="progress"></div>
+    
+    <div class="slide-container" id="slideContainer">
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active">
+            <div class="decoration decoration-1"></div>
+            <div class="decoration decoration-2"></div>
+            <h1>心理療法</h1>
+            <p class="subtitle">Psychotherapy Overview</p>
+        </div>
+
+        <!-- Slide 2: Overview -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>心理療法の分類</h2>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>非行動療法的精神療法</h3>
+                    <ul>
+                        <li><strong>洞察的精神療法</strong>：自分の内面を見つめ、気づきを得る</li>
+                        <li>来談者中心療法、精神分析療法、集団精神療法</li>
+                        <li><strong>訓練的精神療法</strong>：具体的な訓練を通して変容を促す</li>
+                        <li>森田療法、自律訓練法</li>
+                    </ul>
+                </div>
+                <div class="card behavior-card">
+                    <h3>（認知）行動療法</h3>
+                    <ul>
+                        <li><strong>学習理論</strong>に基づく</li>
+                        <li>古典的条件づけ（パブロフの犬）</li>
+                        <li>オペラント条件付け（スキナー）</li>
+                        <li><strong>認知の歪み</strong>を修正する（Beck）</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: 来談者中心療法 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>来談者中心療法</h2>
+                <span class="tag">洞察的精神療法</span>
+            </div>
+            <div class="slide-body">
+                <div class="card" style="flex: 1;">
+                    <h3>Rogers の理論</h3>
+                    <ul>
+                        <li><strong>非指示的態度</strong>：クライエント自身が答えを見つける</li>
+                        <li><strong>共感的理解</strong>：クライエントの立場に立って理解する</li>
+                        <li><strong>自己実現傾向</strong>を信じる</li>
+                    </ul>
+                    <div style="margin-top: 30px; padding: 20px; background: rgba(99, 102, 241, 0.1); border-radius: 12px;">
+                        <p style="color: var(--text-muted); font-size: 1rem;">
+                            🌱 <strong style="color: var(--primary-light);">庭師</strong>のメタファー：<br>
+                            植物が本来持っている「自ら育ち、直る力」を信じ、太陽や水（共感・受容）を与えて成長を見守る
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: 精神分析療法 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>精神分析療法</h2>
+                <span class="tag">洞察的精神療法</span>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Freud の理論</h3>
+                    <ul>
+                        <li><strong>無意識</strong>の探求</li>
+                        <li><strong>自由連想法</strong></li>
+                        <li><strong>転移</strong>：患者が治療者に向ける感情</li>
+                        <li><strong>逆転移</strong>：治療者が患者に向ける感情</li>
+                        <li>陽性転移：信頼、尊敬、愛情</li>
+                        <li>陰性転移：悪意、恨み、憎しみ</li>
+                    </ul>
+                </div>
+                <div class="card">
+                    <h3>Jung の理論</h3>
+                    <ul>
+                        <li><strong>集団的（普遍的）無意識</strong></li>
+                        <li><strong>夢分析</strong></li>
+                    </ul>
+                    <div style="margin-top: 30px; padding: 20px; background: rgba(236, 72, 153, 0.1); border-radius: 12px;">
+                        <p style="color: var(--text-muted); font-size: 1rem;">
+                            🔍 <strong style="color: var(--secondary);">考古学者</strong>のメタファー：<br>
+                            エンジントラブルの原因（過去）を探る
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: 集団精神療法 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>集団精神療法 ─ 心理劇</h2>
+                <span class="tag">洞察的精神療法</span>
+            </div>
+            <div class="slide-body">
+                <div class="card" style="flex: 1;">
+                    <h3>Moreno の心理劇</h3>
+                    <ul>
+                        <li>自分の心のままに<strong>即興で演じる</strong></li>
+                        <li>演技を通して<strong>感情を表現・解放</strong>する</li>
+                        <li>「<strong>気づき（洞察）</strong>」がゴール</li>
+                    </ul>
+                    <div style="margin-top: 30px; padding: 20px; background: rgba(6, 182, 212, 0.1); border-radius: 12px;">
+                        <p style="color: var(--text-muted); font-size: 1rem;">
+                            🎭 <strong style="color: var(--accent);">即興劇の演出家</strong>のメタファー：<br>
+                            トラブルの場面を体を使って「再現（演技）」させ、溜まった感情を吐き出させる
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: 森田療法 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>森田療法</h2>
+                <span class="tag">訓練的精神療法</span>
+            </div>
+            <div class="slide-body">
+                <div class="card" style="flex: 1.2;">
+                    <h3>あるがままの哲学</h3>
+                    <table class="comparison-table">
+                        <tr>
+                            <th>段階</th>
+                            <th>内容</th>
+                        </tr>
+                        <tr>
+                            <td><strong>第1期</strong></td>
+                            <td>絶対臥褥期</td>
+                        </tr>
+                        <tr>
+                            <td><strong>第2期</strong></td>
+                            <td>軽作業期 ─ <span class="highlight">日記</span>をつける</td>
+                        </tr>
+                        <tr>
+                            <td><strong>第3期</strong></td>
+                            <td>重作業期</td>
+                        </tr>
+                        <tr>
+                            <td><strong>第4期</strong></td>
+                            <td>生活訓練期（社会復帰期）</td>
+                        </tr>
+                    </table>
+                    <p style="margin-top: 20px; color: var(--accent);">✓ 神経症に有効</p>
+                </div>
+                <div class="card" style="flex: 0.8; display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <p style="font-size: 3rem; margin-bottom: 16px;">🚗</p>
+                        <p style="color: var(--primary-light); font-weight: 600; margin-bottom: 8px;">旅人のメタファー</p>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                            エンジン音（不安）がうるさくても、<br>
+                            気にせず目的地へ車を走らせる
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: 自律訓練法 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>自律訓練法</h2>
+                <span class="tag">訓練的精神療法</span>
+            </div>
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Shultz の理論</h3>
+                    <ul>
+                        <li><strong>自己暗示</strong>による自律神経の調整</li>
+                        <li><strong>リラクセーション</strong>技法</li>
+                        <li><strong>四肢重感練習</strong>から始める</li>
+                    </ul>
+                </div>
+                <div class="card" style="display: flex; align-items: center; justify-content: center;">
+                    <div style="text-align: center;">
+                        <p style="font-size: 3rem; margin-bottom: 16px;">✈️</p>
+                        <p style="color: var(--primary-light); font-weight: 600; margin-bottom: 8px;">パイロットのメタファー</p>
+                        <p style="color: var(--text-muted); font-size: 0.95rem; line-height: 1.6;">
+                            戦闘モード（交感神経・興奮）のスイッチを<br>
+                            マニュアル操作で「巡航モード」に切り替える
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: 非行動療法まとめ -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>非行動療法的精神療法のまとめ</h2>
+            </div>
+            <div class="grid-3" style="align-items: stretch;">
+                <div class="summary-card">
+                    <div class="icon">🌱</div>
+                    <h4>来談者中心療法</h4>
+                    <div class="role">庭師</div>
+                    <p>自ら育つ力を信じて見守る</p>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">🔍</div>
+                    <h4>精神分析療法</h4>
+                    <div class="role">考古学者</div>
+                    <p>過去の原因を探る</p>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">🎭</div>
+                    <h4>心理劇</h4>
+                    <div class="role">即興劇の演出家</div>
+                    <p>演技で感情を解放する</p>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">🚗</div>
+                    <h4>森田療法</h4>
+                    <div class="role">旅人</div>
+                    <p>不安を気にせず進む</p>
+                </div>
+                <div class="summary-card">
+                    <div class="icon">✈️</div>
+                    <h4>自律訓練法</h4>
+                    <div class="role">パイロット</div>
+                    <p>自律神経を手動で切り替える</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: 行動療法概要 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>（認知）行動療法</h2>
+            </div>
+            <div class="grid-2">
+                <div class="card behavior-card">
+                    <h3>学習理論に基づく行動療法</h3>
+                    <ul>
+                        <li><strong>古典的条件づけ</strong>：受動的・反射的な反応の学習</li>
+                        <li>例：パブロフの犬</li>
+                        <li><strong>オペラント条件付け</strong>：能動的な行動の頻度が変わる学習</li>
+                        <li>例：スキナーの実験</li>
+                    </ul>
+                </div>
+                <div class="card behavior-card">
+                    <h3>認知療法（Beck）</h3>
+                    <ul>
+                        <li><strong>認知の歪み</strong>を修正する</li>
+                        <li>うつ病でみられる<strong>自動思考</strong>を再学習</li>
+                        <li>非適応的な思考パターンを特定し修正</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: 古典的条件づけに基づく行動療法 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>古典的条件づけに基づく行動療法</h2>
+            </div>
+            <div class="grid-2">
+                <div class="card behavior-card">
+                    <h3>暴露法（エクスポージャー法）</h3>
+                    <ul>
+                        <li>不安や恐怖を感じる場面に<strong>あえて身を置く</strong></li>
+                        <li>回避せずに留まり、<strong>慣れ</strong>を体験</li>
+                        <li><strong>強迫性障害</strong>などに有効</li>
+                    </ul>
+                    <div style="margin-top: 16px; padding: 16px; background: rgba(6, 182, 212, 0.1); border-radius: 8px;">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">
+                            <strong style="color: var(--accent);">暴露反応妨害法</strong>：不安刺激に直面させ、強迫行為を我慢させる<br>
+                            <strong style="color: var(--accent);">フラッディング法</strong>：いきなり強い不安場面に直面させる
+                        </p>
+                    </div>
+                </div>
+                <div class="card behavior-card">
+                    <h3>系統的脱感作法</h3>
+                    <ul>
+                        <li><strong>Wolpe</strong> が開発</li>
+                        <li><strong>不安階層表</strong>を作成</li>
+                        <li>段階的に不安に慣れさせる</li>
+                        <li><strong>恐怖症・不安症</strong>などに有効</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: オペラント条件付けに基づく行動療法 -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>オペラント条件付けに基づく行動療法</h2>
+            </div>
+            <div class="grid-2">
+                <div class="card behavior-card">
+                    <h3>トークン・エコノミー法</h3>
+                    <ul>
+                        <li>ご褒美（トークン、シールなど）を与える</li>
+                        <li>望ましい行動を<strong>増やす</strong></li>
+                    </ul>
+                </div>
+                <div class="card behavior-card">
+                    <h3>バイオフィードバック法</h3>
+                    <ul>
+                        <li>身体情報を機器で測定・提示</li>
+                        <li>リラックス状態を自ら<strong>コントロール</strong></li>
+                    </ul>
+                </div>
+                <div class="card behavior-card">
+                    <h3>シェイピング法</h3>
+                    <ul>
+                        <li>複雑な行動を<strong>小さなステップ</strong>に分解</li>
+                        <li>達成ごとに報酬を与えて徐々に完成へ</li>
+                    </ul>
+                </div>
+                <div class="card behavior-card">
+                    <h3>モデリング法</h3>
+                    <ul>
+                        <li>他者の手本（モデル）を<strong>観察</strong></li>
+                        <li>新しい行動を学習</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: 認知行動療法のアプローチ -->
+        <div class="slide slide-content">
+            <div class="slide-header">
+                <h2>認知行動療法のアプローチ法</h2>
+            </div>
+            <div class="grid-2">
+                <div class="card behavior-card">
+                    <h3>ホームワーク（宿題）</h3>
+                    <ul>
+                        <li>「毎日10分散歩する」「会議で発言してみる」など</li>
+                        <li>具体的な課題を設定</li>
+                        <li><strong>実生活で検証・実践</strong></li>
+                    </ul>
+                </div>
+                <div class="card behavior-card">
+                    <h3>SST（社会生活技能訓練）</h3>
+                    <ul>
+                        <li><strong>Liberman</strong> が開発</li>
+                        <li>「模範的な行動」を手本にする</li>
+                        <li>模擬場面での<strong>ロールプレイ</strong></li>
+                        <li>「<strong>習得</strong>」がゴール</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 13: Thank you -->
+        <div class="slide slide-title">
+            <div class="decoration decoration-1"></div>
+            <div class="decoration decoration-2"></div>
+            <h1 style="font-size: 4rem;">Thank You</h1>
+            <p class="subtitle">ご清聴ありがとうございました</p>
+        </div>
+    </div>
+
+    <div class="nav">
+        <button id="prevBtn" onclick="prevSlide()">←</button>
+        <button id="nextBtn" onclick="nextSlide()">→</button>
+    </div>
+
+    <div class="counter" id="counter"></div>
+    <div class="keyboard-hint"><kbd>←</kbd> <kbd>→</kbd> で移動</div>
+
+    <script>
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+        const progress = document.getElementById('progress');
+        const counter = document.getElementById('counter');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function updateSlide() {
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active', 'exit');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else if (index < currentSlide) {
+                    slide.classList.add('exit');
+                }
+            });
+
+            progress.style.width = ((currentSlide + 1) / totalSlides * 100) + '%';
+            counter.textContent = `${currentSlide + 1} / ${totalSlides}`;
+            
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === totalSlides - 1;
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft') {
+                prevSlide();
+            }
+        });
+
+        // Touch support
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.touches[0].clientX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].clientX;
+            const diff = touchStartX - touchEndX;
+            if (Math.abs(diff) > 50) {
+                if (diff > 0) {
+                    nextSlide();
+                } else {
+                    prevSlide();
+                }
+            }
+        });
+
+        updateSlide();
+    </script>
+</body>
+</html>
